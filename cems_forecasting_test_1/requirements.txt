@@ -1,0 +1,36 @@
+# dash==2.18.2
+# ipython==8.12.3
+# matplotlib==3.8.4
+# numpy==2.2.4
+# openpyxl==3.1.2
+# pandas==2.2.3
+# plotly==5.22.0
+# prophet==1.1.6
+# Requests==2.32.3
+# scikit_learn==1.4.2
+# seaborn==0.13.2
+# bayesian-optimization
+# gunicorn
+# fbprophet
+# pystan
+# cmdstanpy
+# pystan==2.19.1.1 
+# prophet==1.0
+
+dash
+ipython
+matplotlib
+numpy
+openpyxl
+pandas
+plotly
+prophet
+Requests
+scikit_learn
+seaborn
+bayesian-optimization
+gunicorn
+ipython
+joblib
+
+google-cloud-storage

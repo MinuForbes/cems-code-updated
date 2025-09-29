@@ -1,0 +1,15 @@
+# For live_data.py
+pandas==2.2.2
+pyarrow==17.0.0
+gcsfs==2024.6.0
+google-cloud-storage==2.16.0
+requests==2.32.3
+python-dateutil==2.9.0
+
+# For train.py
+prophet==1.1.5
+scikit-learn==1.5.1
+joblib==1.4.2
+bayesian-optimization==1.4.3
+numpy==1.26.4
+matplotlib==3.9.2

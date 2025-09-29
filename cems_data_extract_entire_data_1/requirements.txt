@@ -1,0 +1,5 @@
+numpy
+pandas
+requests
+google-cloud-storage
+pyarrow
