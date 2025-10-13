@@ -27,7 +27,7 @@ bo_iter = 10
 
 BUCKET_NAME = "cems-models"
 GCS_LIVE_DATA_FOLDER = "train_data_test1"
-GCS_MODELS_FOLDER = "models_test1"
+GCS_MODELS_FOLDER = "models_test1_3Industries"
 
 def upload_model_to_gcs(model, filename):
     client = storage.Client()
