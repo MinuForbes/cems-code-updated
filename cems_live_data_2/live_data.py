@@ -11,7 +11,7 @@ start_time = time.time()
 
 # GCS CONFIG
 bucket_name = "cems-models"
-gcs_folder = "train_data_test1"   
+gcs_folder = "train_data_test1_3Industries"   
 
 # API CONFIG
 apiObj = Eversense4_API(host="https://eversense.forbesmarshall.com")
@@ -20,16 +20,7 @@ apiObj.login("pgautam@forbesmarshall.com", "Hellogautam2002")
 customers = {
     "Gujrat Ambuja Exports Ltd, Unit-Chalisgaon": "1ec6f670-5408-11ec-b97d-edca1803971b",
     "Adani Power Ltd, Kawai, Rajasthan": "7f4f9270-9b34-11ee-a7f0-dd40dc604920",
-    "Deepak Fertilizers and Petrochemicals Corp. Ltd": "809c0620-e349-11ed-9742-094c417fc5a8",
-    "ADANI INFRASTRUCTURE MANAGEMENT SERVICES LTD-UDUPI THERMAL POWER PLANT": "4f3480e0-7faf-11ef-86e7-37d0c282ce48",
-    "Balaji Amines Ltd. Unit-IV": "4fd55351-459c-11ef-a464-315ec8f5d453",
-    "Cohizon Life Sciences Ltd (Sajjan India)": "df50eec0-cd59-11ed-b377-51cc1d0f2ed2",
-    "Balaji Amines": "0ed09440-7733-11eb-91b6-591b88941a4b",
-    "Balaji Amines Ltd. Unit-I": "628dd8e0-0f35-11ed-ab1e-ab25eca16941",
-    "GSECL, GANDINAGAR": "19cab610-2b99-11ee-b1bd-d337304025bb",
-    "MSPGCL Parli": "1c72a590-7ff6-11eb-91b6-591b88941a4b",
     "Westrock India Pvt Ltd-Morai Unit": "0477c0a0-a526-11ec-ab1e-ab25eca16941",
-    "Adhunik Power & Natural Resources Ltd": "bff190f0-816d-11eb-91b6-591b88941a4b",
 }
 
 keys = [

@@ -1,10 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Created on Tue May 13 22:22:47 2025
-
-@author: minu
-"""
 
 import os
 import warnings as wr
@@ -18,40 +11,60 @@ from dash import ctx
 from datetime import datetime, timedelta
 import pandas as pd
 import dash
+import sqlite3
+import tempfile
+from google.cloud import storage
 
 wr.filterwarnings("ignore")
-
-from google.cloud import storage
-import tempfile
 
 # Simple cache for aggregated report
 global_agg_cache = {'data': None, 'timestamp': None}
 
-def download_csv_from_gcs(bucket_name, gcs_path, local_filename="model_training_summary.csv"):
-    storage_client = storage.Client()
-    bucket = storage_client.bucket(bucket_name)
-    blob = bucket.blob(gcs_path)
-    if not blob.exists():
-        print(f"❌ CSV file not found in GCS: {gcs_path}")
+def download_sqlite_from_gcs(bucket_name, gcs_path, local_filename="training_summary.db"):
+    """
+    Downloads a SQLite DB file from a given Google Cloud Storage (GCS) bucket and path.
+    """
+    try:
+        storage_client = storage.Client()
+        bucket = storage_client.bucket(bucket_name)
+        blob = bucket.blob(gcs_path)
+
+        if not blob.exists():
+            print(f"❌ SQLite DB file not found in GCS: {gcs_path}")
+            return None
+
+        temp_dir = tempfile.mkdtemp()
+        local_path = os.path.join(temp_dir, local_filename)
+        blob.download_to_filename(local_path)
+
+        print(f"✅ SQLite DB successfully downloaded to: {local_path}")
+        return local_path
+    except Exception as e:
+        print(f"❌ Error downloading SQLite DB from GCS: {e}")
         return None
-    temp_dir = tempfile.mkdtemp()
-    local_path = os.path.join(temp_dir, local_filename)
-    blob.download_to_filename(local_path)
-    return local_path
 
 # Download from GCS at startup
-gcs_bucket = "cems-models"
-gcs_csv_path = "models_test1/model_training_summary.csv"
-local_csv_path = download_csv_from_gcs(gcs_bucket, gcs_csv_path)
+GCS_BUCKET = "cems-models"
+GCS_FOLDER = "models_test1_3Industries"
+GCS_DB_PATH = f"{GCS_FOLDER}/training_summary.db"
 
-if local_csv_path:
-    final_df = pd.read_csv(local_csv_path)
+local_db_path = download_sqlite_from_gcs(GCS_BUCKET, GCS_DB_PATH)
+
+if local_db_path:
+    try:
+        conn = sqlite3.connect(local_db_path)
+        final_df = pd.read_sql_query("SELECT * FROM training_summary", conn)
+        conn.close()
+        print("✅ Data loaded from SQLite DB.")
+    except Exception as e:
+        print(f"❌ Error reading SQLite DB: {e}")
+        final_df = pd.DataFrame(columns=['company', 'unit', 'parameter', 'model_file'])
 else:
-    print(f"❌ Failed to load summary CSV from GCS.")
+    print("❌ Failed to load SQLite DB from GCS.")
     final_df = pd.DataFrame(columns=['company', 'unit', 'parameter', 'model_file'])
 
 # App initialization
-app = dash.Dash(__name__, title="CEMS Forecasting")
+app = dash.Dash(__name__, title="CEMS Forecasting - Test")
 server = app.server
 
 app.layout = html.Div([
@@ -107,9 +120,10 @@ app.layout = html.Div([
 def download_model_from_gcs(model_filename):
     try:
         GCS_BUCKET_NAME = "cems-models"
+
         storage_client = storage.Client()
         bucket = storage_client.bucket(GCS_BUCKET_NAME)
-        blob = bucket.blob(f"models_test1/{model_filename}")
+        blob = bucket.blob(f"{GCS_FOLDER}/{model_filename}")
         if not blob.exists():
             return None
         temp_dir = tempfile.mkdtemp()

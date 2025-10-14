@@ -48,6 +48,6 @@ EXPOSE 8081
 # CMD ["gunicorn", "-b", "0.0.0.0:8080", "Forecast:app"]
 # CMD ["gunicorn", "-b", "0.0.0.0:8080", "Forecast:app.server"]
 
-CMD ["gunicorn", "-b", "0.0.0.0:8080", "Forecast:server"]
+CMD ["gunicorn", "-b", "0.0.0.0:8082", "Forecast:server"]
 
 

@@ -13,6 +13,9 @@ import logging
 import joblib
 import warnings as wr
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import sqlite3
+from google.cloud import storage
+
 
 logging.getLogger("cmdstanpy").setLevel(logging.WARNING)
 logging.getLogger("prophet").setLevel(logging.WARNING)
@@ -26,7 +29,7 @@ bo_init = 3
 bo_iter = 10
 
 BUCKET_NAME = "cems-models"
-GCS_LIVE_DATA_FOLDER = "train_data_test1"
+GCS_LIVE_DATA_FOLDER = "train_data_test1_3Industries"
 GCS_MODELS_FOLDER = "models_test1_3Industries"
 
 def upload_model_to_gcs(model, filename):
@@ -41,18 +44,34 @@ def upload_model_to_gcs(model, filename):
     blob.upload_from_file(buffer, content_type="application/octet-stream")
     logging.info(f"✅ Uploaded to gs://{BUCKET_NAME}/{GCS_MODELS_FOLDER}/{filename}")
 
-def upload_csv_to_gcs(df, filename):
+def upload_summary_to_sqlite(df, db_filename="training_summary.db", table_name="training_summary"):
+    
+    # 1️⃣ Create local SQLite database and connect
+    conn = sqlite3.connect(db_filename)
+    cursor = conn.cursor()
+
+    # 2️⃣ Create table (if not exists) dynamically based on DataFrame columns
+    columns_with_types = ", ".join([f"'{col}' TEXT" for col in df.columns])
+    create_table_query = f"CREATE TABLE IF NOT EXISTS {table_name} ({columns_with_types});"
+    cursor.execute(create_table_query)
+
+    # 3️⃣ Insert DataFrame into the table (replace existing data)
+    df.to_sql(table_name, conn, if_exists="replace", index=False)
+
+    # 4️⃣ Close connection
+    conn.close()
+    logging.info(f"✅ SQLite DB '{db_filename}' created with table '{table_name}'")
+
+    # 5️⃣ Upload SQLite DB to GCS
     client = storage.Client()
     bucket = client.bucket(BUCKET_NAME)
-    blob = bucket.blob(f"{GCS_MODELS_FOLDER}/{filename}")
+    blob = bucket.blob(f"{GCS_MODELS_FOLDER}/{db_filename}")
 
-    csv_buffer = BytesIO()
-    df.to_csv(csv_buffer, index=False)
-    csv_buffer.seek(0)
-
-    blob.upload_from_file(csv_buffer, content_type="text/csv")
-    logging.info(f"✅ Uploaded CSV to gs://{BUCKET_NAME}/{GCS_MODELS_FOLDER}/{filename}")
-
+    with open(db_filename, "rb") as f:
+        blob.upload_from_file(f, content_type="application/octet-stream")
+    logging.info(f"✅ Uploaded SQLite DB to gs://{BUCKET_NAME}/{GCS_MODELS_FOLDER}/{db_filename}")
+   
+    
 def timestamp_conversion_cleaning_cols(temp):
     logging.info('Module 1: Converting Timestamp and cleaning columns...')
     logging.debug(temp.head(10).to_string())
@@ -284,8 +303,9 @@ if __name__ == "__main__":
     logging.info("✅ Training complete")
     logging.info(summary_df.to_string(index=False))
     logging.info(f"Total number of rows in training_summary: {len(summary_df)}")
+    
+    upload_summary_to_sqlite(summary_df, db_filename="training_summary.db")
 
-    upload_csv_to_gcs(summary_df, "training_summary.csv")
     logging.info("✅ Uploaded training_summary.csv to GCS")
 
     end_time = time.time()
